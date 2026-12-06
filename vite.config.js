@@ -170,6 +170,15 @@ function prerenderMeta() {
         type: 'website',
       })
     }
+    for (const w of Object.values(WORKS_CASES)) {
+      routes.push({
+        path: `/works/${w.slug}`,
+        title: `${w.label}｜施工実績｜株式会社LIEN`,
+        description: w.summary,
+        image: w.cover ? `/${w.cover}` : DEFAULT_OG_IMAGE,
+        type: 'article',
+      })
+    }
     return routes
   }
 
