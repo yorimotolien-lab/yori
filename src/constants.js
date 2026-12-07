@@ -354,7 +354,12 @@ export const WORKS_ITEMS = [
     slug: 'repair-crack',
     cover: 'works-crack-cover.jpg',
   },
-  { label: '雨漏り調査・修繕', category: 'leak' },
+  {
+    label: '雨漏り調査（散水試験・サーモグラフィ）',
+    category: 'leak',
+    slug: 'leak-investigation',
+    cover: 'works-leak-cover.jpg',
+  },
 ]
 
 // 実際の施工事例の詳細（/works/:slug の WorksDetail から参照）。
@@ -499,6 +504,29 @@ export const WORKS_CASES = {
       {
         src: 'works-crack-1.jpg',
         caption: '施工前 → 清掃 → セメントフィラーすり込み → 施工後',
+      },
+    ],
+  },
+  'leak-investigation': {
+    slug: 'leak-investigation',
+    label: '雨漏り調査（散水試験・サーモグラフィ）',
+    category: 'leak',
+    categoryLabel: '雨漏り修繕',
+    method: '雨漏り調査（散水試験・室内サーモグラフィ・漏水経路の特定）',
+    place: '外壁・窓サッシまわり・室内',
+    cover: 'works-leak-cover.jpg',
+    summary:
+      '原因が特定しづらい雨漏りに対し、散水試験とサーモグラフィ（赤外線）調査を組み合わせて浸入経路を突き止めた事例です。外壁や換気フードへ順番に散水しながら、室内側をサーモグラフィと目視で確認し、窓サッシ上枠からの浸水を特定。漏水受けを複数設置して水の出方を記録し、的確な補修につなげます。やみくもに工事をするのではなく、まず「どこから入っているか」を正確に見極めることが、再発を防ぐ雨漏り修理の第一歩です。',
+    points: [
+      '散水試験で浸入箇所を一つずつ切り分け、雨漏りの原因を正確に特定',
+      'サーモグラフィ（赤外線）で壁内部の水の広がりを可視化し、見えない浸水も把握',
+      '雨漏り診断士が調査結果を記録・ご報告。必要な補修だけを過不足なくご提案',
+    ],
+    gallery: [
+      {
+        src: 'works-leak-1.webp',
+        caption:
+          '外壁・換気フードへの散水試験 → 室内サーモグラフィ調査 → 窓サッシ上枠からの浸水を確認 → 漏水受けの設置（中央・左・右）で水の出方を記録',
       },
     ],
   },
