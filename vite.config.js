@@ -263,6 +263,43 @@ function prerenderMeta() {
   }
 }
 
+// 旧URLの静的リダイレクトページを生成する。
+// GitHub Pages はサーバー側301に非対応のため、クローラーが旧URLへ直接アクセスすると
+// SPAフォールバックの404が返ってしまう。canonical＋meta refresh のリダイレクトHTMLを
+// 出力し、HTTP 200 で正規ページ（/company 等）へ確実に転送・SEO評価を集約する。
+function generateRedirects() {
+  const REDIRECTS = {
+    // 旧 /about は会社概要へ恒久リダイレクト（被リンク・SEO維持）
+    '/about': { to: '/company', title: '会社概要｜株式会社LIEN' },
+  }
+  return {
+    name: 'generate-redirects',
+    apply: 'build',
+    closeBundle() {
+      for (const [from, { to, title }] of Object.entries(REDIRECTS)) {
+        const html = `<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>${title}</title>
+    <link rel="canonical" href="${SITE_URL}${to}" />
+    <meta http-equiv="refresh" content="0; url=${to}" />
+    <meta name="robots" content="follow" />
+    <script>window.location.replace('${to}')</script>
+  </head>
+  <body>
+    <p>このページは移動しました。<a href="${to}">会社概要ページ</a>へ移動します。</p>
+  </body>
+</html>
+`
+        const filePath = path.resolve('dist', `${from.replace(/^\//, '')}.html`)
+        fs.mkdirSync(path.dirname(filePath), { recursive: true })
+        fs.writeFileSync(filePath, html)
+      }
+    },
+  }
+}
+
 // 記事の「メタ情報だけ」（本文なし）を仮想モジュール virtual:posts-meta で提供する。
 // 一覧・関連記事・カテゴリはこの軽量メタだけで動き、記事本文はメインバンドルに
 // 同梱しない（本文は posts.js が必要時に動的 import する）。
@@ -336,6 +373,7 @@ export default defineConfig({
     injectCspMeta(),
     generateSitemap(),
     prerenderMeta(),
+    generateRedirects(),
     postsMetaPlugin(),
   ],
 })
