@@ -263,32 +263,39 @@ function prerenderMeta() {
   }
 }
 
-// 旧URLの静的リダイレクトページを生成する。
-// GitHub Pages はサーバー側301に非対応のため、クローラーが旧URLへ直接アクセスすると
-// SPAフォールバックの404が返ってしまう。canonical＋meta refresh のリダイレクトHTMLを
-// 出力し、HTTP 200 で正規ページ（/company 等）へ確実に転送・SEO評価を集約する。
-function generateRedirects() {
-  const REDIRECTS = {
-    // 旧 /about は会社概要へ恒久リダイレクト（被リンク・SEO維持）
+// 旧URLの「canonical集約ページ」を生成する。
+// GitHub Pages はサーバー側301に非対応。meta refresh / JS による自動リダイレクトは
+// Google に「リダイレクト エラー」と判定されることがあるため、リダイレクトはせず、
+// HTTP 200 で canonical（正規URL）を正規ページ（/company 等）に向けて SEO評価を集約する。
+// 訪問者には会社概要への案内リンクを表示する（Google は「代替ページ(canonical)」として正常扱い）。
+function generateLegacyAliases() {
+  const ALIASES = {
+    // 旧 /about は会社概要に統合（canonical で /company へ集約）
     '/about': { to: '/company', title: '会社概要｜株式会社LIEN' },
   }
   return {
-    name: 'generate-redirects',
+    name: 'generate-legacy-aliases',
     apply: 'build',
     closeBundle() {
-      for (const [from, { to, title }] of Object.entries(REDIRECTS)) {
+      for (const [from, { to, title }] of Object.entries(ALIASES)) {
         const html = `<!doctype html>
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${title}</title>
     <link rel="canonical" href="${SITE_URL}${to}" />
-    <meta http-equiv="refresh" content="0; url=${to}" />
-    <meta name="robots" content="follow" />
-    <script>window.location.replace('${to}')</script>
+    <style>
+      body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;max-width:600px;margin:0 auto;padding:18vh 24px;text-align:center;color:#0b192c;line-height:1.9;background:#f8f9fa}
+      h1{font-size:20px;margin:0 0 12px}
+      p{color:#52606d;margin:0 0 24px}
+      a.btn{display:inline-block;background:#ff6b35;color:#fff;text-decoration:none;padding:12px 30px;border-radius:999px;font-weight:700}
+    </style>
   </head>
   <body>
-    <p>このページは移動しました。<a href="${to}">会社概要ページ</a>へ移動します。</p>
+    <h1>会社概要ページへ移動しました</h1>
+    <p>このページ（/about）は会社概要ページに統合されました。</p>
+    <a class="btn" href="${to}">会社概要ページへ進む</a>
   </body>
 </html>
 `
@@ -373,7 +380,7 @@ export default defineConfig({
     injectCspMeta(),
     generateSitemap(),
     prerenderMeta(),
-    generateRedirects(),
+    generateLegacyAliases(),
     postsMetaPlugin(),
   ],
 })
